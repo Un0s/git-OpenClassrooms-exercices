@@ -1,0 +1,116 @@
+NOTES SUR L’ARCHITECTURE DU PROJET TÉLÉSPORT
+
+Ce document présente les observations faites en lisant les 18 fichiers du dossier src/app. Aucun code applicatif n’a été modifié pendant cette étape.
+
+Les templates, les styles, les composants et les tests ont été examinés. La configuration TypeScript et la structure des données ont aussi été consultées pour mieux comprendre le fonctionnement du projet.
+
+
+1. ORGANISATION DES FICHIERS
+
+Les pages sont bien rangées dans le dossier pages : home, country et not-found. Les fichiers de routage et le module principal sont également à une place cohérente.
+
+Je n’ai pas trouvé de service mal placé. En revanche, il n’existe actuellement aucun service ni modèle métier dans src/app. Le README mentionne des dossiers core et components ainsi qu’un service olympic.service.ts qui ne sont pas présents dans le projet examiné. Il faudra donc mettre la documentation à jour.
+
+Aucun fichier n’est particulièrement volumineux. Les deux composants principaux font environ 70 lignes chacun. Le problème vient surtout du nombre de responsabilités qu’ils regroupent.
+
+
+2. TROP DE LOGIQUE DANS LES COMPOSANTS
+
+HomeComponent charge les données, compte les pays et les éditions des Jeux olympiques, calcule les médailles et construit le graphique.
+
+CountryComponent charge également les données, récupère le nom du pays dans l’URL, recherche le pays, calcule ses statistiques et construit son graphique.
+
+La gestion des données et les calculs métier directement dans ces composants constituent un anti-pattern : les pages deviennent responsables à la fois des données et de leur affichage. Garder des valeurs destinées à l’affichage dans un composant est toutefois normal.
+
+Une prochaine étape serait de déplacer les accès aux données dans un service et de rendre les calculs réutilisables et plus faciles à tester.
+
+
+3. ACCÈS AUX DONNÉES ET PRÉPARATION À UNE API
+
+Les deux composants utilisent directement HttpClient pour lire le même fichier assets/mock/olympic.json. L’adresse du fichier et le code de chargement sont donc répétés.
+
+Même si les données sont statiques, leur chargement est déjà effectué par une requête HTTP. Il faut conserver une approche adaptée à des données asynchrones, comme celles d’une future API back-end.
+
+Un service dédié permettrait de centraliser l’adresse de la source, le chargement et la gestion des erreurs. Le remplacement du fichier JSON par une API demanderait alors moins de changements dans les pages. Le partage éventuel des données entre les pages pourrait aussi limiter les chargements répétés.
+
+
+4. TYPAGE DES DONNÉES
+
+Le mode strict est déjà activé dans la configuration TypeScript. Cependant, les deux pages utilisent de nombreux any, notamment dans les requêtes HTTP et les calculs. Ces any empêchent TypeScript de vérifier correctement la structure des données.
+
+Il manque des interfaces pour représenter un pays et ses participations aux Jeux olympiques. Elles permettraient de décrire clairement les années, les médailles et les effectifs.
+
+Dans CountryComponent, totalEntries est déclaré en any alors qu’il s’agit d’un nombre. Les médailles et les effectifs sont aussi convertis en texte, puis reconvertis en nombres pour calculer les totaux. Ces conversions sont inutiles.
+
+
+5. OBSERVABLES ET CHANGEMENT DE PAYS
+
+Les deux chargements HTTP contiennent un pipe() vide qui n’apporte aucun traitement.
+
+Dans CountryComponent, la lecture du paramètre de route et le chargement des données utilisent deux abonnements séparés. Si le pays change dans l’URL sans recréation du composant, le paramètre est mis à jour mais les statistiques ne sont pas recalculées.
+
+Il faudrait relier le paramètre de route au flux de données et prévoir une gestion claire de la durée de vie des abonnements.
+
+Les requêtes HTTP se terminent normalement après leur réponse : leur présence ne prouve donc pas une fuite mémoire. Une annulation au départ de la page peut néanmoins éviter des traitements tardifs. Pour les flux suivis dans la durée, on pourra utiliser async dans le template ou takeUntilDestroyed selon le besoin.
+
+
+6. ERREURS ET CAS NON PRÉVUS
+
+Si le nom du pays dans l’URL ne correspond à aucun pays, la recherche ne retourne aucun résultat. Le composant essaie pourtant de lire immédiatement son nom, ce qui peut provoquer une erreur.
+
+La route de page introuvable ne règle pas ce cas : une adresse comme /country/inconnu correspond bien à la route country/:countryName. Il faut donc vérifier que le pays existe avant de lire ses propriétés.
+
+Les erreurs HTTP sont enregistrées dans une propriété error, mais elles ne sont pas affichées dans les templates. Aucun message de chargement ni d’absence de données n’est prévu non plus. Ces situations seront particulièrement importantes avec une véritable API.
+
+
+7. GRAPHIQUES ET CODE À NETTOYER
+
+Les graphiques sont créés dans les composants, mais aucune destruction explicite des instances Chart.js n’est prévue lorsque l’utilisateur quitte la page. Il faudra libérer ces instances et gérer leur éventuelle recréation.
+
+Les canvas contiennent une interpolation de l’objet du graphique. Cette interpolation ne sert pas à dessiner le graphique et pourrait être remplacée par un texte alternatif utile.
+
+Dans HomeComponent, deux console.log servent au débogage : l’un affiche toutes les données et l’autre une erreur. Ils sont à retirer lors d’une prochaine étape, en conservant une gestion d’erreur visible pour l’utilisateur.
+
+Dans CountryComponent, un map qui retourne chaque élément sans le modifier est inutile pour obtenir le nombre de participations. Router est également injecté sans être utilisé.
+
+Le constructeur vide de NotFoundComponent peut être supprimé. Les variables appelées i ou f pourraient recevoir des noms plus explicites, notamment dans les calculs imbriqués.
+
+Les fichiers SCSS vides ne sont pas des erreurs. Leur conservation dépendra de l’organisation retenue.
+
+
+8. CODE RÉPÉTÉ
+
+Les deux pages répètent le chargement du JSON et certains calculs sur les médailles. Ces parties pourront être centralisées lorsqu’elles suivent la même règle métier.
+
+Les titres et les cartes de statistiques ont aussi une structure proche. Un composant partagé pourrait être utile si cette présentation est conservée. Il n’est pas nécessaire de regrouper les deux graphiques simplement parce qu’ils utilisent la même bibliothèque.
+
+
+9. TESTS EXISTANTS
+
+Les tests du composant principal attendent encore une propriété title et un élément HTML qui n’existent plus. Ils proviennent du modèle initial et doivent être actualisés.
+
+Les tests de HomeComponent et CountryComponent ne préparent pas les dépendances nécessaires, comme HttpClient et le routeur. Ils déclenchent pourtant l’initialisation des composants. Leur configuration doit donc être revue.
+
+Le test de CountryComponent porte encore le nom DetailComponent.
+
+Les tests des pages vérifient surtout leur création. Il serait utile de couvrir ensuite les calculs, le pays inconnu, les erreurs HTTP et le changement de pays dans l’URL.
+
+Les tests n’ont pas été exécutés pendant cet audit. Ces observations reposent sur leur lecture.
+
+
+10. VÉRIFICATION VISUELLE : RESTE À FAIRE
+
+Les fichiers HTML et SCSS ont été lus, mais l’application n’a pas encore été vérifiée dans un navigateur. Son comportement visuel ne peut donc pas être considéré comme validé.
+
+Il reste à observer l’affichage des statistiques et des graphiques, le clic sur un pays, le retour à l’accueil, la page introuvable et le comportement sur un écran étroit. Il faudra aussi vérifier les situations de chargement, d’erreur et de pays inconnu.
+
+
+11. SUITE PROPOSÉE, SANS MODIFIER LE CODE À CE STADE
+
+En priorité, vérifier le rendu dans le navigateur pour compléter l’audit.
+
+Pour une étape ultérieure de développement : sécuriser le cas du pays inconnu, prévoir les états de chargement et d’erreur, créer les interfaces, centraliser l’accès aux données et extraire les calculs métier.
+
+Il faudra ensuite revoir la synchronisation avec la route, le nettoyage des graphiques et des abonnements, puis mettre à jour les tests et la documentation.
+
+Ce document contient uniquement des observations et des pistes de travail. Aucune de ces modifications applicatives n’a été réalisée pendant cette étape.

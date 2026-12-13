@@ -1,0 +1,30 @@
+import { Component, Input } from '@angular/core';
+import { Chart } from 'chart.js/auto';
+
+@Component({
+  selector: 'app-country-chart',
+  templateUrl: './country-chart.component.html',
+  styleUrl: './country-chart.component.scss'
+})
+export class CountryChartComponent {
+  @Input() years: number[] = [];
+  @Input() medals: number[] = [];
+
+
+  ngOnInit(): void {
+    new Chart('countryChart', {
+      type: 'line',
+      data: {
+        labels: this.years,
+        datasets: [{
+          label: 'medals',
+          data: this.medals,
+          backgroundColor: '#0b868f',
+        }],
+      },
+      options: {
+        aspectRatio: 2.5,
+      },
+    });
+  }
+}
