@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { OlympicService } from 'src/app/services/olympic.service';
+import { DataService } from 'src/app/services/data.service';
 
 @Component({
   selector: 'app-home',
@@ -15,24 +15,21 @@ export class HomeComponent implements OnInit {
   public totalJOs: number = 0
   titlePage: string = "Medals per Country";
 
-  constructor(private router: Router, private olympicService: OlympicService) { }
+  constructor(private readonly router: Router, private readonly dataService: DataService) { }
 
   ngOnInit() {
-    this.olympicService.getOlympicData().subscribe(
-      (data) => {
-        if (data && data.length > 0) {
-          this.totalJOs = new Set(
-            data.flatMap(country =>
-              country.participations.map(participation => participation.year)
-            )
-          ).size;
-          this.totalCountries = data.length;
-          this.chartCountries = data.map(country => country.country);
-          this.chartMedals = data.map(country => country.participations.reduce(
-            (total, participation) => total + participation.medalsCount, 0));
-        }
-      }
-    )
+    const data = this.dataService.getOlympicData();
+    if (data && data.length > 0) {
+      this.totalJOs = new Set(
+        data.flatMap(country =>
+          country.participations.map(participation => participation.year)
+        )
+      ).size;
+      this.totalCountries = data.length;
+      this.chartCountries = data.map(country => country.country);
+      this.chartMedals = data.map(country => country.participations.reduce(
+        (total, participation) => total + participation.medalsCount, 0));
+    }
   }
 
 
