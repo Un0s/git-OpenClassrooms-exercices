@@ -7,9 +7,10 @@ import Chart from 'chart.js/auto';
   styleUrl: './medal-chart.component.scss',
 })
 export class MedalChartComponent implements OnInit {
+  @Input() countryIds: number[] = [];
   @Input() countries: string[] = [];
   @Input() medals: number[] = [];
-  @Output() countrySelected = new EventEmitter<string>();
+  @Output() countrySelected = new EventEmitter<number>();
 
   ngOnInit(): void {
     const pieChart = new Chart('DashboardPieChart', {
@@ -33,12 +34,13 @@ export class MedalChartComponent implements OnInit {
               { intersect: true },
               true
             );
+            if (points.length === 0) {
+              return;
+            }
+            const countryId = this.countryIds[points[0].index];
 
-            if (points.length) {
-              const country = pieChart.data.labels?.[points[0].index];
-              if (typeof country === 'string') {
-                this.countrySelected.emit(country);
-              }
+            if (countryId !== undefined) {
+              this.countrySelected.emit(countryId);
             }
           }
         },

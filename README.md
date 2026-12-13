@@ -1,39 +1,80 @@
 # Olympic Games Dashboard
 
-Application Angular qui affiche des statistiques olympiques par pays.
+Application Angular affichant des statistiques olympiques par pays. Depuis le tableau de bord, sélectionnez un pays dans le graphique pour consulter ses participations et ses performances.
 
-## Démarrer l’application
+## Sommaire
 
-Installe les dépendances, puis lance le serveur de développement :
+- [Fonctionnalités](#fonctionnalités)
+- [Prérequis](#prérequis)
+- [Installation et lancement](#installation-et-lancement)
+- [Organisation du projet](#organisation-du-projet)
+- [Données et gestion des erreurs](#données-et-gestion-des-erreurs)
+- [Tests et build](#tests-et-build)
+
+## Fonctionnalités
+
+- Tableau de bord avec le nombre de pays et de Jeux olympiques, ainsi qu’un graphique circulaire des médailles par pays.
+- Navigation du graphique vers la page de détail `/country/:id`.
+- Page pays avec le nombre de participations, le total des médailles et des athlètes, et un graphique d’évolution.
+- Messages destinés à l’utilisateur pour les pays introuvables, les données absentes et les URL inconnues.
+
+## Prérequis
+
+- Node.js 22 LTS et npm.
+- Le projet utilise Angular 18 et son Angular CLI local. Il n’est pas nécessaire d’installer le CLI globalement.
+
+## Installation et lancement
+
+À la racine du projet, installez les dépendances puis démarrez le serveur de développement :
 
 ```bash
 npm install
 npm start
 ```
 
-Ouvre ensuite [http://localhost:4200](http://localhost:4200). L’application affiche le tableau de bord. Sélectionne un pays dans le graphique pour ouvrir sa page de détail.
+Ouvrez ensuite [http://localhost:4200](http://localhost:4200).
 
-## Organisation du code
+## Organisation du projet
 
-- `src/app/pages/` contient les pages d’accueil, de détail d’un pays et de page introuvable.
-- `src/app/components/` contient les éléments d’affichage : la carte de statistiques d’un pays et les graphiques.
-- `src/app/models/` contient les types `OlympicCountry` et `Participation`.
-- `src/app/services/data.service.ts` contient les données olympiques et les fournit aux pages.
-- `src/app/app-routing.module.ts` définit les routes de l’application.
-
-Le détail de l’architecture est décrit dans [ARCHITECTURE.md](./ARCHITECTURE.md).
-
-## Données
-
-`DataService` fournit actuellement un tableau statique typé avec `OlympicCountry[]`. Les pages utilisent le service pour obtenir les données, puis transmettent les valeurs d’affichage aux composants graphiques et à la carte.
-
-À terme, le service pourra être adapté pour charger les données depuis une API.
-
-## Commandes utiles
-
-```bash
-npm run build
-npm test
+```text
+src/app/
+├── components/
+│   ├── country-card/
+│   ├── country-chart/
+│   ├── header/
+│   └── medal-chart/
+├── models/
+│   ├── olympic-country.ts
+│   └── participation.ts
+├── pages/
+│   ├── country/
+│   ├── home/
+│   └── not-found/
+├── services/
+│   └── data.service.ts
+├── app-routing.module.ts
+└── app.module.ts
 ```
 
-La commande de build génère les fichiers dans `dist/`. La commande de test lance les tests Angular.
+- `pages/` contient les pages d’accueil, de détail d’un pays et d’URL inconnue.
+- `components/` regroupe le titre et les indicateurs partagés, les graphiques et la carte de statistiques.
+- `models/` définit les types des pays et de leurs participations.
+- `services/` fournit les données aux pages.
+- `app-routing.module.ts` associe les URL aux pages.
+
+La description des responsabilités et des routes est dans [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+## Données et gestion des erreurs
+
+`DataService` fournit actuellement un tableau statique typé avec `OlympicCountry[]`. Les pages récupèrent les données depuis ce service et préparent les valeurs à afficher. Elles présentent aussi des états pour les données absentes ou les erreurs de chargement. La route générique affiche une page dédiée lorsqu’une URL ne correspond à aucune route.
+
+Les données pourront être chargées depuis une API ultérieurement, en conservant le service comme point d’accès.
+
+## Tests et build
+
+```bash
+npm test
+npm run build
+```
+
+`npm test` lance les tests Angular avec Jasmine et Karma. `npm run build` compile l’application et génère les fichiers dans `dist/`.

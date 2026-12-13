@@ -1,0 +1,11 @@
+.dashboard {
+  width: min(calc(100% - 2rem), 75rem);
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+.chart-container {
+  width: 100%;
+  max-width: 56rem;
+  margin: 2rem auto;
+}

@@ -1,21 +1,16 @@
-<h2>Olympic games app</h2>
-<hr />
-<div>
-  <div>
-    <div class="center">
-      <div>{{ titlePage }}</div>
-    </div>
-    <div class="split">
-      <div>
-        <p>Number of countries</p>
-        <p>{{ totalCountries }}</p>
-      </div>
-      <div>
-        <p>Number of JOs</p>
-        <p>{{ totalJOs }}</p>
-      </div>
-    </div>
-  </div>
-  <app-medal-chart *ngIf="chartCountries.length" [countries]="chartCountries" [medals]="chartMedals"
-    (countrySelected)="onCountrySelected($event)"></app-medal-chart>
-</div>
+<main class="dashboard">
+  <app-header [title]="titlePage" [kpis]="kpis"></app-header>
+
+  <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+  <p *ngIf="!hasData && !errorMessage">
+    Aucune donnée disponible.
+  </p>
+
+  <section *ngIf="hasData && !errorMessage" class="chart-container">
+    <h2>Medals by country</h2>
+
+    <app-medal-chart [countryIds]="chartCountryIds" [countries]="chartCountries" [medals]="chartMedals"
+      (countrySelected)="onCountrySelected($event)"></app-medal-chart>
+  </section>
+</main>

@@ -8,10 +8,13 @@ import { CountryComponent } from "./pages/country/country.component";
 import { MedalChartComponent } from './components/medal-chart/medal-chart.component';
 import { CountryCardComponent } from './components/country-card/country-card.component';
 import { CountryChartComponent } from './components/country-chart/country-chart.component';
+import { HeaderComponent } from './components/header/header.component';
+
 
 @NgModule({
-  declarations: [AppComponent, HomeComponent, NotFoundComponent, CountryComponent, MedalChartComponent, CountryCardComponent, CountryChartComponent],
-  imports: [BrowserModule, AppRoutingModule],
+  declarations: [AppComponent, HomeComponent, NotFoundComponent, CountryComponent,
+    MedalChartComponent, CountryCardComponent, CountryChartComponent],
+  imports: [BrowserModule, AppRoutingModule, HeaderComponent],
   bootstrap: [AppComponent],
 })
 export class AppModule { }

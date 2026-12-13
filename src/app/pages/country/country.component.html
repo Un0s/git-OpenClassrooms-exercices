@@ -1,17 +1,21 @@
-<div *ngIf="error" role="alert">{{ error }}</div>
+<main class="country-page">
+  <section *ngIf="error; else countryContent" class="error-state" role="alert">
+    <p>{{ error }}</p>
+    <a routerLink="/">Back to dashboard</a>
+  </section>
 
-<ng-container *ngIf="!error">
-  <app-country-card [country]="titlePage" [entries]="totalEntries" [medals]="totalMedals"
-    [athletes]="totalAthletes"></app-country-card>
+  <ng-template #countryContent>
+    <app-header [title]="titlePage" [kpis]="kpis"></app-header>
 
-  <div class="chart-container wrapper-container">
-    <div class="container">
-      <app-country-chart *ngIf="chartYears.length" [years]="chartYears" [medals]="chartMedals"></app-country-chart>
-      <h2>Date</h2>
-    </div>
-  </div>
+    <section *ngIf="chartYears.length > 0; else noData" class="chart-container">
+      <h2>Medals by Olympic Games</h2>
+      <app-country-chart [years]="chartYears" [medals]="chartMedals"></app-country-chart>
+    </section>
 
-  <div class="center">
-    <a routerLink="">Go back</a>
-  </div>
-</ng-container>
+    <ng-template #noData>
+      <p role="status">No participation data available.</p>
+    </ng-template>
+
+    <a class="back-link" routerLink="/">Back to dashboard</a>
+  </ng-template>
+</main>

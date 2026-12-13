@@ -1,19 +1,21 @@
-
-.wrapper-container {
-    display: flex;
-    justify-content: center;
+.country-page {
+    width: min(calc(100% - 2rem), 75rem);
+    margin: 0 auto;
+    padding: 1rem 0;
 }
 
-.container {
-    width: 50%;
-    h2{
-        text-align: center;
-        color: gray;
-    }
+.chart-container {
+    width: 100%;
+    max-width: 56rem;
+    margin: 2rem auto;
 }
 
-@media screen and (max-width: 1000px) {
-    .container {
-        width: 100%;
-    }
+.back-link {
+    display: inline-block;
+    margin: 1rem 0;
+}
+
+:host {
+    display: block;
+    width: 100%;
 }
