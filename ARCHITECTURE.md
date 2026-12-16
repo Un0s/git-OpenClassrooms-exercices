@@ -8,7 +8,6 @@ src/app/
 ├── app.module.ts
 ├── app-routing.module.ts
 ├── components/
-│   ├── country-card/
 │   ├── country-chart/
 │   ├── header/
 │   └── medal-chart/
@@ -30,7 +29,6 @@ src/app/
   - `header/` affiche le titre d’une page et ses indicateurs. Il est utilisé sur l’accueil et la page pays.
   - `medal-chart/` affiche le graphique circulaire du tableau de bord et émet l’identifiant du pays sélectionné.
   - `country-chart/` affiche l’évolution des médailles d’un pays.
-  - `country-card/` contient un composant de statistiques de pays, actuellement déclaré dans le module de l’application.
 - `models/` décrit la forme des données d’un pays et de ses participations.
 - `services/` contient `DataService`, le point d’accès aux données olympiques.
 - `app-routing.module.ts` associe les URL aux pages. `app.module.ts` déclare les composants non standalone et importe le `HeaderComponent` standalone.

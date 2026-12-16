@@ -1,7 +1,10 @@
-<header class="page-header">
-    <h1>{{ title }}</h1>
+<header
+    class="page-header"
+    [class.highlighted-header]="highlightTitle"
+    [class.compact-kpis]="compactKpis">
+    <h1 [class.highlighted-title]="highlightTitle">{{ title }}</h1>
 
-    <dl class="indicators">
+    <dl class="indicators" [class.three-kpis]="kpis.length === 3">
         <div class="indicator" *ngFor="let kpi of kpis">
             <dt>{{ kpi.label }}</dt>
             <dd>{{ kpi.value }}</dd>

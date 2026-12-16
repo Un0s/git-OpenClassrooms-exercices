@@ -9,7 +9,7 @@ import { DataService } from 'src/app/services/data.service';
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent implements OnInit {
-  titlePage: string = 'Olympic Games Dashboard';
+  titlePage: string = 'Medals per Country';
 
   kpis: HeaderKpi[] = [];
   chartCountryIds: number[] = [];
@@ -17,8 +17,6 @@ export class HomeComponent implements OnInit {
   chartMedals: number[] = [];
   errorMessage = '';
 
-  public totalCountries: number = 0
-  public totalJOs: number = 0
   public hasData: boolean = false;
 
   constructor(private readonly router: Router,
@@ -36,7 +34,6 @@ export class HomeComponent implements OnInit {
       }
 
       this.kpis = [
-        { label: 'Number of countries', value: countries.length },
         {
           label: 'Number of JOs',
           value: new Set(
@@ -45,6 +42,7 @@ export class HomeComponent implements OnInit {
             )
           ).size,
         },
+        { label: 'Number of countries', value: countries.length },
       ];
       this.chartCountryIds = countries.map(country => country.id);
       this.chartCountries = countries.map(country => country.country);

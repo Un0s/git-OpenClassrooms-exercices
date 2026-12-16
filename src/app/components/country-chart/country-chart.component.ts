@@ -17,13 +17,25 @@ export class CountryChartComponent implements OnInit {
       data: {
         labels: this.years,
         datasets: [{
-          label: 'medals',
           data: this.medals,
           backgroundColor: '#0b868f',
         }],
       },
       options: {
         aspectRatio: 2.5,
+        plugins: {
+          legend: {
+            display: false,
+          },
+        },
+        scales: {
+          x: {
+            title: {
+              display: true,
+              text: 'Dates',
+            },
+          },
+        },
       },
     });
   }

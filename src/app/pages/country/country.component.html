@@ -5,10 +5,14 @@
   </section>
 
   <ng-template #countryContent>
-    <app-header [title]="titlePage" [kpis]="kpis"></app-header>
+    <app-header
+      [title]="titlePage"
+      [kpis]="kpis"
+      [highlightTitle]="true"
+      [compactKpis]="true">
+    </app-header>
 
     <section *ngIf="chartYears.length > 0; else noData" class="chart-container">
-      <h2>Medals by Olympic Games</h2>
       <app-country-chart [years]="chartYears" [medals]="chartMedals"></app-country-chart>
     </section>
 

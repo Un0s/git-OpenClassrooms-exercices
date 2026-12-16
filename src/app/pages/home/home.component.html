@@ -1,5 +1,10 @@
 <main class="dashboard">
-  <app-header [title]="titlePage" [kpis]="kpis"></app-header>
+  <app-header
+    [title]="titlePage"
+    [kpis]="kpis"
+    [highlightTitle]="true"
+    [compactKpis]="true">
+  </app-header>
 
   <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
 
@@ -8,8 +13,6 @@
   </p>
 
   <section *ngIf="hasData && !errorMessage" class="chart-container">
-    <h2>Medals by country</h2>
-
     <app-medal-chart [countryIds]="chartCountryIds" [countries]="chartCountries" [medals]="chartMedals"
       (countrySelected)="onCountrySelected($event)"></app-medal-chart>
   </section>

@@ -39,7 +39,6 @@ Ouvrez ensuite [http://localhost:4200](http://localhost:4200).
 ```text
 src/app/
 ├── components/
-│   ├── country-card/
 │   ├── country-chart/
 │   ├── header/
 │   └── medal-chart/
@@ -57,7 +56,7 @@ src/app/
 ```
 
 - `pages/` contient les pages d’accueil, de détail d’un pays et d’URL inconnue.
-- `components/` regroupe le titre et les indicateurs partagés, les graphiques et la carte de statistiques.
+- `components/` regroupe le titre et les indicateurs partagés ainsi que les graphiques.
 - `models/` définit les types des pays et de leurs participations.
 - `services/` fournit les données aux pages.
 - `app-routing.module.ts` associe les URL aux pages.

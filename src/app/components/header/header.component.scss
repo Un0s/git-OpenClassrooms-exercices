@@ -5,11 +5,24 @@
 .page-header {
   text-align: center;
   margin-bottom: 2rem;
+  font-family: system-ui, sans-serif;
+}
+
+.highlighted-title {
+  display: inline-block;
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border-radius: 0.5rem;
+  background-color: #4c8995;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 .indicators {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 1rem;
   max-width: 42rem;
   margin: 1.5rem auto;
@@ -27,8 +40,60 @@
   font-weight: bold;
 }
 
+.highlighted-header .indicator {
+  padding: 0.75rem;
+}
+
+.highlighted-header .indicator dd {
+  margin-top: 0.35rem;
+  font-size: 1.25rem;
+}
+
+.compact-kpis .indicators {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.75rem;
+}
+
+.compact-kpis .indicator {
+  padding: 0.5rem 0.75rem;
+}
+
+.compact-kpis .indicator dd {
+  margin-top: 0.25rem;
+  font-size: 1.1rem;
+}
+
 @media (max-width: 767px) {
   .indicators {
     grid-template-columns: 1fr;
+  }
+
+  .compact-kpis .indicators {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 0.5rem;
+  }
+
+  .compact-kpis .indicators.three-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .compact-kpis .indicator {
+    min-width: 0;
+    padding: 0.45rem 0.25rem;
+  }
+
+  .compact-kpis .indicator dt {
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .compact-kpis .indicator dd {
+    font-size: 0.95rem;
   }
 }

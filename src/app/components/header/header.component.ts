@@ -12,5 +12,7 @@ import { CommonModule } from '@angular/common';
 export class HeaderComponent {
   @Input() title = '';
   @Input() kpis: HeaderKpi[] = [];
+  @Input() highlightTitle = false;
+  @Input() compactKpis = false;
 
 }

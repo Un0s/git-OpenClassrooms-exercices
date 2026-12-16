@@ -1,19 +1,23 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import Chart from 'chart.js/auto';
+import type { Chart as ChartInstance, ChartEvent } from 'chart.js';
+import { countryLabelsPlugin } from './country-labels.plugin';
 
 @Component({
   selector: 'app-medal-chart',
   templateUrl: './medal-chart.component.html',
   styleUrl: './medal-chart.component.scss',
 })
-export class MedalChartComponent implements OnInit {
+export class MedalChartComponent implements OnInit, OnDestroy {
   @Input() countryIds: number[] = [];
   @Input() countries: string[] = [];
   @Input() medals: number[] = [];
   @Output() countrySelected = new EventEmitter<number>();
 
+  private chart: ChartInstance<'pie', number[], string> | undefined;
+
   ngOnInit(): void {
-    const pieChart = new Chart('DashboardPieChart', {
+    this.chart = new Chart<'pie', number[], string>('DashboardPieChart', {
       type: 'pie',
       data: {
         labels: this.countries,
@@ -26,25 +30,40 @@ export class MedalChartComponent implements OnInit {
       },
       options: {
         aspectRatio: 2.5,
+        plugins: {
+          legend: {
+            display: false,
+          },
+        },
         onClick: (event) => {
-          if (event.native) {
-            const points = pieChart.getElementsAtEventForMode(
-              event.native,
-              'point',
-              { intersect: true },
-              true
-            );
-            if (points.length === 0) {
-              return;
-            }
-            const countryId = this.countryIds[points[0].index];
-
-            if (countryId !== undefined) {
-              this.countrySelected.emit(countryId);
-            }
-          }
+          this.selectCountry(event);
         },
       },
+      plugins: [countryLabelsPlugin],
     });
+  }
+
+  ngOnDestroy(): void {
+    this.chart?.destroy();
+  }
+
+  private selectCountry(event: ChartEvent): void {
+    if (!event.native || !this.chart) {
+      return;
+    }
+
+    const points = this.chart.getElementsAtEventForMode(
+      event.native,
+      'point',
+      { intersect: true },
+      true
+    );
+    const countryId = points.length > 0
+      ? this.countryIds[points[0].index]
+      : undefined;
+
+    if (countryId !== undefined) {
+      this.countrySelected.emit(countryId);
+    }
   }
 }
