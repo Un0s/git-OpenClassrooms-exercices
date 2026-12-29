@@ -46,9 +46,11 @@ Configurez les variables d'environnement avant de démarrer l'API. Exemple dans 
 $env:DB_URL = "jdbc:mysql://localhost:3306/chatop_db"
 $env:DB_USERNAME = "chatop"
 $env:DB_PASSWORD = "votre_mot_de_passe"
-$env:JWT_SECRET = [Convert]::ToBase64String(
-    [System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
-)
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
 ```
 
 `JWT_SECRET` doit être une clé Base64 suffisamment longue. La commande ci-dessus génère une clé aléatoire valable pour la session PowerShell courante. Ne publiez pas cette clé et ne la commitez pas.
